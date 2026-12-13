@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StoreCast — Rossmann Sales Forecasting</title>
+<meta name="description" content="An end-to-end retail demand forecasting system for 1,115 Rossmann stores — engineered features, nine regression approaches and MLflow-tracked experiments reaching 92.97% R².">
+<meta property="og:title" content="StoreCast — Rossmann Sales Forecasting">
+<meta property="og:description" content="Six weeks of sales, predicted store by store. 92.97% R² on a time-based holdout.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070f1e'/%3E%3Cpath d='M12 40 L24 28 L34 36 L52 18' fill='none' stroke='%2338e8ff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='52' cy='18' r='5' fill='%23ffb454'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<noscript><style>.reveal{opacity:1;transform:none;filter:none}</style></noscript>
+</head>
+<body>
+
+<a class="skip-link" href="#top">Skip to content</a>
+
+<!-- Preloader -->
+<div id="preloader" aria-hidden="true">
+  <div class="pre-inner">
+    <div class="pre-mark">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 42 L22 26 L34 36 L56 14" fill="none" stroke="url(#preGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="14" r="5.5" fill="#ffb454"/><defs><linearGradient id="preGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38e8ff"/><stop offset="1" stop-color="#7c9cff"/></linearGradient></defs></svg>
+    </div>
+    <div class="pre-name">StoreCast</div>
+    <div class="pre-bar"><span id="preBar"></span></div>
+    <div class="pre-count mono" id="preCount">0%</div>
+  </div>
+</div>
+
+<div id="scrollProgress" aria-hidden="true"></div>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+
+<!-- Ambient background -->
+<div class="ambient" aria-hidden="true">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="grid-overlay"></div>
+</div>
+
+<!-- Header -->
+<header class="site-header" id="siteHeader">
+  <div class="nav-wrap">
+    <a class="brand" href="#top" aria-label="StoreCast home">
+      <span class="brand-mark">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 42 L22 26 L34 36 L56 14" fill="none" stroke="url(#brandGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="14" r="5.5" fill="#ffb454"/><defs><linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38e8ff"/><stop offset="1" stop-color="#7c9cff"/></linearGradient></defs></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">StoreCast</span>
+        <span class="brand-sub">Rossmann case study</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#brief" data-nav="brief" data-i18n="nav.brief">Brief</a>
+      <a href="#data" data-nav="data" data-i18n="nav.data">Data</a>
+      <a href="#eda" data-nav="eda" data-i18n="nav.eda">EDA</a>
+      <a href="#features" data-nav="features" data-i18n="nav.features">Features</a>
+      <a href="#models" data-nav="models" data-i18n="nav.models">Models</a>
+      <a href="#results" data-nav="results" data-i18n="nav.results">Results</a>
+      <a href="#forecast" data-nav="forecast" data-i18n="nav.forecast">Forecast</a>
+    </nav>
+
+    <div class="nav-actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="ar">العربية</button>
+      </div>
+      <a class="btn btn-ghost btn-sm nav-repo" href="https://github.com/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+        <span data-i18n="nav.github">GitHub</span>
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <nav aria-label="Mobile">
+      <a href="#brief" data-i18n="nav.brief">Brief</a>
+      <a href="#data" data-i18n="nav.data">Data</a>
+      <a href="#eda" data-i18n="nav.eda">EDA</a>
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#models" data-i18n="nav.models">Models</a>
+      <a href="#results" data-i18n="nav.results">Results</a>
+      <a href="#forecast" data-i18n="nav.forecast">Forecast</a>
+      <a href="#tracker" data-i18n="nav.tracker">MLflow</a>
+    </nav>
+  </div>
+</header>
+
+<!-- Side rail -->
+<aside class="side-rail" aria-hidden="true">
+  <a href="#brief" data-rail="brief"><span>01</span></a>
+  <a href="#data" data-rail="data"><span>02</span></a>
+  <a href="#eda" data-rail="eda"><span>03</span></a>
+  <a href="#features" data-rail="features"><span>04</span></a>
+  <a href="#models" data-rail="models"><span>05</span></a>
+  <a href="#results" data-rail="results"><span>06</span></a>
+  <a href="#forecast" data-rail="forecast"><span>07</span></a>
+  <a href="#tracker" data-rail="tracker"><span>08</span></a>
+</aside>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow reveal">
+        <span class="pulse-dot"></span>
+        <span data-i18n="hero.eyebrow">DEPI machine learning capstone · Rossmann Store Sales</span>
+      </span>
+      <h1 class="reveal">
+        <span data-i18n="hero.h1a">Six weeks of sales.</span>
+        <span class="grad" data-i18n="hero.h1b">Predicted store by store.</span>
+      </h1>
+      <p class="lead reveal" data-i18n="hero.lead">
+        An end-to-end demand forecasting system for 1,115 drug stores — engineered features,
+        nine regression approaches, and MLflow-tracked experiments that reach 92.97% R² on a
+        strictly time-based holdout.
+      </p>
+      <div class="hero-actions reveal">
+        <a class="btn btn-primary" href="#results">
+          <span data-i18n="hero.ctaPrimary">Explore the results</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span data-i18n="hero.ctaSecondary">View the code</span>
+        </a>
+      </div>
+
+      <div class="hero-stats reveal">
+        <div class="stat">
+          <span class="stat-value"><span class="count" data-count="1017209">1,017,209</span></span>
+          <span class="stat-label" data-i18n="hero.stat1">Sales records</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value"><span class="count" data-count="1115">1,115</span></span>
+          <span class="stat-label" data-i18n="hero.stat2">Stores</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value"><span class="count" data-count="942">942</span></span>
+          <span class="stat-label" data-i18n="hero.stat3">Days of history</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value"><span class="count" data-count="92.97" data-decimals="2">92.97</span><span class="stat-unit">%</span></span>
+          <span class="stat-label" data-i18n="hero.stat4">Best holdout R²</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual reveal">
+      <div class="hero-panel glass glow-card" id="heroPanel">
+        <div class="panel-head">
+          <span class="panel-title"><span class="live-dot"></span><span data-i18n="hero.panelTitle">Live sales signal</span></span>
+          <span class="panel-meta mono">2013 — 2015</span>
+        </div>
+        <div class="panel-canvas-wrap">
+          <canvas id="heroChart" aria-label="Animated weekly sales signal with promotion peaks"></canvas>
+          <div class="canvas-legend">
+            <span><i class="legend-line"></i><span data-i18n="hero.legendLine">Weekly sales</span></span>
+            <span><i class="legend-dot"></i><span data-i18n="hero.legendPeak">Promo peak</span></span>
+          </div>
+        </div>
+        <div class="panel-foot mono">
+          <span>W01</span><span>W13</span><span>W26</span><span>W39</span><span>W52</span>
+        </div>
+      </div>
+      <div class="float-chip chip-a">
+        <b>92.97%</b>
+        <span data-i18n="hero.chipA">holdout R²</span>
+      </div>
+      <div class="float-chip chip-b">
+        <b>−70%</b>
+        <span data-i18n="hero.chipB">MAE vs baseline</span>
+      </div>
+      <div class="float-chip chip-c">
+        <b>W51</b>
+        <span data-i18n="hero.chipC">€9.4k peak</span>
+      </div>
+      <div class="hero-orbit" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="hero-scroll" aria-hidden="true">
+    <span data-i18n="hero.scroll">Scroll to explore</span>
+    <span class="scroll-line"></span>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<!-- ================= BRIEF ================= -->
+<section class="section" id="brief">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-kicker"><span class="section-index">01</span><span class="eyebrow" data-i18n="brief.eyebrow">The brief</span></div>
+      <h2 data-i18n="brief.title">Inventory decisions deserve better than a gut feeling.</h2>
+      <p class="section-lead" data-i18n="brief.lead">
+        Rossmann store managers forecast daily sales up to six weeks ahead. Every miss costs
+        either a lost sale or capital sitting in the stockroom. The mission: turn a million rows
+        of retail history into a repeatable, measurable forecasting pipeline.
+      </p>
+    </div>
+
+    <div class="brief-grid">
+      <article class="glass card glow-card reveal">
+        <span class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 6-8"/><path d="M3 21h18"/><circle cx="18" cy="7" r="1.6"/></svg>
+        </span>
+        <h3 data-i18n="brief.c1title">The problem</h3>
+        <p data-i18n="brief.c1desc">Forecast daily sales per store for a six-week horizon, using sales, promotions, holidays, competition and store characteristics — then prove the model generalises forward in time.</p>
+        <div class="tag-row">
+          <span class="tag">Tabular</span>
+          <span class="tag">Time series</span>
+          <span class="tag">Regression</span>
+        </div>
+      </article>
+      <article class="glass card glow-card reveal">
+        <span class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </span>
+        <h3 data-i18n="brief.c2title">The metric</h3>
+        <p data-i18n="brief.c2desc">Kaggle scores submissions with RMSPE and ignores days with zero sales. Model selection here uses MAE, RMSE and R² on a strict time-based holdout — never a random split.</p>
+        <div class="tag-row">
+          <span class="tag">RMSPE</span>
+          <span class="tag">MAE</span>
+          <span class="tag">R²</span>
+        </div>
+      </article>
+      <article class="glass card glow-card reveal">
+        <span class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="11" width="3" height="5"/><rect x="12" y="8" width="3" height="8"/><rect x="17" y="5" width="3" height="11"/></svg>
+        </span>
+        <h3 data-i18n="brief.c3title">The objective</h3>
+        <p data-i18n="brief.c3desc">Deliver a cleaned dataset, a reproducible feature-engineering pipeline, a fair model comparison, residual diagnostics, MLflow tracking and prediction visualisations.</p>
+        <div class="tag-row">
+          <span class="tag">Reproducible</span>
+          <span class="tag">Tracked</span>
+          <span class="tag">Documented</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="quote-card glass reveal">
+      <svg class="quote-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 5.5C4.6 6.8 3 9.3 3 12.4V19h6.6v-6.6H6.2c0-1.8.9-3.2 2.6-4.2L7.2 5.5Zm9.4 0c-2.6 1.3-4.2 3.8-4.2 6.9V19h6.6v-6.6h-3.4c0-1.8.9-3.2 2.6-4.2l-1.6-2.7Z"/></svg>
+      <p data-i18n="brief.quote">Reliable sales forecasts enable store managers to create effective staff schedules that increase productivity and motivation.</p>
+      <cite data-i18n="brief.cite">— Rossmann & Kaggle · competition brief, 2015</cite>
+    </div>
+
+    <div class="deliverables reveal">
+      <span class="deliverables-label" data-i18n="brief.deliverables">Deliverables shipped</span>
+      <div class="deliverable-chips">
+        <span class="check-chip"><i>✓</i><span data-i18n="brief.d1">Cleaned dataset</span></span>
+        <span class="check-chip"><i>✓</i><span data-i18n="brief.d2">Feature pipeline</span></span>
+        <span class="check-chip"><i>✓</i><span data-i18n="brief.d3">Regression models</span></span>
+        <span class="check-chip"><i>✓</i><span data-i18n="brief.d4">Model comparison</span></span>
+        <span class="check-chip"><i>✓</i><span data-i18n="brief.d5">Evaluation report</span></span>
+        <span class="check-chip"><i>✓</i><span data-i18n="brief.d6">Prediction visuals</span></span>
+        <span class="check-chip"><i>✓</i><span data-i18n="brief.d7">MLflow tracking</span></span>
+        <span class="check-chip"><i>✓</i><span data-i18n="brief.d8">README</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DATA ================= -->
+<section class="section" id="data">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-kicker"><span class="section-index">02</span><span class="eyebrow" data-i18n="data.eyebrow">The data</span></div>
+      <h2 data-i18n="data.title">One million rows. 1,115 stores. Three years of retail rhythm.</h2>
+      <p class="section-lead" data-i18n="data.lead">
+        Daily sales for every store, merged with store profiles: type, assortment, competition
+        distance, and Promo2 participation. The dataset covers January 2013 to July 2015 — 942
+        days across 31 months.
+      </p>
+    </div>
+
+    <div class="data-stats">
+      <div class="glass data-stat reveal"><span class="ds-value"><span class="count" data-count="1017209">1,017,209</span></span><span class="ds-label" data-i18n="data.s1">Training records</span></div>
+      <div class="glass data-stat reveal"><span class="ds-value"><span class="count" data-count="1115">1,115</span></span><span class="ds-label" data-i18n="data.s2">Unique stores</span></div>
+      <div class="glass data-stat reveal"><span class="ds-value"><span class="count" data-count="942">942</span></span><span class="ds-label" data-i18n="data.s3">Days covered</span></div>
+      <div class="glass data-stat reveal"><span class="ds-value"><span class="count" data-count="844338">844,338</span></span><span class="ds-label" data-i18n="data.s4">Modeled open-store rows</span></div>
+      <div class="glass data-stat reveal"><span class="ds-value"><span class="count" data-count="29">29</span></span><span class="ds-label" data-i18n="data.s5">Engineered features</span></div>
+    </div>
+
+    <div class="pipeline reveal">
+      <div class="pipeline-line" aria-hidden="true"></div>
+      <div class="pipe-step">
+        <span class="pipe-num">01</span>
+        <h4 data-i18n="data.p1t">Ingest</h4>
+        <p data-i18n="data.p1d">Merge train and store tables; parse dates; standardise the mixed-type StateHoliday column.</p>
+        <span class="pipe-chip">train.csv + store.csv</span>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">02</span>
+        <h4 data-i18n="data.p2t">Clean</h4>
+        <p data-i18n="data.p2d">Structural nulls for Promo2, 3 missing competition distances imputed to 100 km, zero-sales logic validated.</p>
+        <span class="pipe-chip">0 duplicates</span>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">03</span>
+        <h4 data-i18n="data.p3t">Explore</h4>
+        <p data-i18n="data.p3d">Time patterns, promotions, holidays, store types, competition and correlation analysis.</p>
+        <span class="pipe-chip">EDA</span>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">04</span>
+        <h4 data-i18n="data.p4t">Engineer</h4>
+        <p data-i18n="data.p4d">Calendar parts, promo–holiday interactions, competition tenure, historical aggregates, lags and rolling windows.</p>
+        <span class="pipe-chip">29 features</span>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">05</span>
+        <h4 data-i18n="data.p5t">Model</h4>
+        <p data-i18n="data.p5d">Linear baselines to boosted trees, validated on May 2015 and tested on June–July 2015.</p>
+        <span class="pipe-chip">time split</span>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">06</span>
+        <h4 data-i18n="data.p6t">Track</h4>
+        <p data-i18n="data.p6d">Every run logged in MLflow with parameters, metrics and the serialised model artifact.</p>
+        <span class="pipe-chip">MLflow</span>
+      </div>
+    </div>
+
+    <div class="guard-card glass reveal">
+      <span class="guard-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg>
+      </span>
+      <div>
+        <h4 data-i18n="data.guardTitle">Leakage guard</h4>
+        <p data-i18n="data.guardText" data-i18n-html><b>Customers</b> is dropped — it is unavailable at prediction time and correlates 0.82 with sales. Every historical aggregate and lag is computed on training rows only, and validation always comes after the training window.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EDA ================= -->
+<section class="section" id="eda">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-kicker"><span class="section-index">03</span><span class="eyebrow" data-i18n="eda.eyebrow">Signals in the noise</span></div>
+      <h2 data-i18n="eda.title">The calendar is the strongest feature.</h2>
+      <p class="section-lead" data-i18n="eda.lead">
+        Promotions alternate week-on, week-off. Sundays close. December spikes, January cools.
+        Holidays flip from catastrophic to lucrative depending on whether you count closed stores.
+        These patterns shaped every feature in the pipeline.
+      </p>
+    </div>
+
+    <div class="eda-tabs reveal" role="tablist" aria-label="EDA topics">
+      <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-promo" data-tab="promo" data-i18n="eda.tabPromo">Promotions</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-weekly" data-tab="weekly" data-i18n="eda.tabWeekly">Weekly rhythm</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-season" data-tab="season" data-i18n="eda.tabSeason">Seasonality</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-holiday" data-tab="holiday" data-i18n="eda.tabHoliday">Holidays</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-stores" data-tab="stores" data-i18n="eda.tabStores">Stores & competition</button>
+    </div>
+
+    <div class="eda-panels">
+      <!-- Promo -->
+      <div class="eda-panel active" id="panel-promo" role="tabpanel">
+        <div class="eda-media">
+          <figure class="paper">
+            <img src="assets/eda/cell096_0.png" alt="Weekly sales peaks align with promotion weeks">
+            <figcaption data-i18n="eda.promoCap1">Average weekly sales vs. promotion ratio across all 52 weeks.</figcaption>
+          </figure>
+          <figure class="paper">
+            <img src="assets/eda/cell101_0.png" alt="Average sales with and without promotions">
+            <figcaption data-i18n="eda.promoCap2">Average daily sales with and without an active promotion.</figcaption>
+          </figure>
+        </div>
+        <div class="eda-copy">
+          <span class="mini-label" data-i18n="eda.tabPromo">Promotions</span>
+          <h3 data-i18n="eda.promoTitle">Promos run in a bi-weekly sawtooth — and sales follow.</h3>
+          <p data-i18n="eda.promoDesc">
+            Rossmann activates promotions Monday–Friday on alternating weeks. The result is a
+            regular zig-zag in average sales: promotional weeks climb to roughly €6,300 while
+            quiet weeks fall back toward €5,000.
+          </p>
+          <ul class="insight-list">
+            <li data-i18n="eda.promoB1">Promotional days lift average sales by nearly 2×.</li>
+            <li data-i18n="eda.promoB2">Week 51 — the pre-Christmas peak — reaches ~€9,400 even though December runs fewer promos.</li>
+            <li data-i18n="eda.promoB3">The weekly schedule is a predictable, modelable signal, not random noise.</li>
+          </ul>
+          <div class="insight-callout">
+            <span class="callout-tag">r ≈ 0.37</span>
+            <span data-i18n="eda.promoCallout">Promotion has a clear positive correlation with sales, muted only by the many zero-sales closed days.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly -->
+      <div class="eda-panel" id="panel-weekly" role="tabpanel" hidden>
+        <div class="eda-media">
+          <figure class="paper">
+            <img src="assets/eda/cell075_1.png" alt="Average sales by day of the week">
+            <figcaption data-i18n="eda.weekCap1">Average sales by day of week across all stores.</figcaption>
+          </figure>
+          <figure class="paper">
+            <img src="assets/eda/cell077_0.png" alt="Store open and closed counts by day of week">
+            <figcaption data-i18n="eda.weekCap2">Open vs. closed store counts by weekday.</figcaption>
+          </figure>
+        </div>
+        <div class="eda-copy">
+          <span class="mini-label" data-i18n="eda.tabWeekly">Weekly rhythm</span>
+          <h3 data-i18n="eda.weekTitle">Sundays look weak because most stores are shut.</h3>
+          <p data-i18n="eda.weekDesc">
+            Average sales peak on Monday and dip on Sunday — but the second chart explains why:
+            the vast majority of Rossmann stores close on Sunday. The day-of-week signal is as
+            much an opening-hours feature as a demand feature.
+          </p>
+          <ul class="insight-list">
+            <li data-i18n="eda.weekB1">Monday is the strongest trading day on average.</li>
+            <li data-i18n="eda.weekB2">Sunday carries the lowest average, dominated by closures.</li>
+            <li data-i18n="eda.weekB3">DayOfWeek became one of the top mutual-information features.</li>
+          </ul>
+          <div class="insight-callout">
+            <span class="callout-tag">I(X;Y) 0.043</span>
+            <span data-i18n="eda.weekCallout">DayOfWeek carries real information about sales — above IsWeekend and Month.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seasonality -->
+      <div class="eda-panel" id="panel-season" role="tabpanel" hidden>
+        <div class="eda-media">
+          <figure class="paper">
+            <img src="assets/eda/cell079_1.png" alt="Average sales by month">
+            <figcaption data-i18n="eda.seasonCap1">Average sales by month across the full period.</figcaption>
+          </figure>
+          <figure class="paper">
+            <img src="assets/eda/cell114_0.png" alt="Average monthly sales over time 2013 to 2015">
+            <figcaption data-i18n="eda.seasonCap2">Monthly averages over 2013–2015.</figcaption>
+          </figure>
+        </div>
+        <div class="eda-copy">
+          <span class="mini-label" data-i18n="eda.tabSeason">Seasonality</span>
+          <h3 data-i18n="eda.seasonTitle">December peaks, January cools, summer stays steady.</h3>
+          <p data-i18n="eda.seasonDesc">
+            December averages ~€6,826, driven by Christmas gifting, while January drops to
+            ~€5,465 after the post-holiday slump. The seasonal shape repeats consistently across
+            2013 and 2014, which makes month and week-of-year reliable features.
+          </p>
+          <ul class="insight-list">
+            <li data-i18n="eda.seasonB1">Week 51 is the single strongest week of the year (~€9,400).</li>
+            <li data-i18n="eda.seasonB2">Weeks 52 and 1 collapse due to closures and post-holiday spending.</li>
+            <li data-i18n="eda.seasonB3">Monthly averages stay within a tight band — seasonality is real but moderate.</li>
+          </ul>
+          <div class="insight-callout">
+            <span class="callout-tag">+25%</span>
+            <span data-i18n="eda.seasonCallout">December's average is roughly 25% higher than January's — a repeatable seasonal spread.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Holidays -->
+      <div class="eda-panel" id="panel-holiday" role="tabpanel" hidden>
+        <div class="eda-media">
+          <figure class="paper">
+            <img src="assets/eda/cell105_1.png" alt="Average sales during state holidays including closed stores">
+            <figcaption data-i18n="eda.holidayCap1">All stores: holiday averages collapse because ~97% are closed.</figcaption>
+          </figure>
+          <figure class="paper">
+            <img src="assets/eda/cell108_1.png" alt="Average sales during state holidays for open stores only">
+            <figcaption data-i18n="eda.holidayCap2">Open stores only: holidays beat regular days.</figcaption>
+          </figure>
+        </div>
+        <div class="eda-copy">
+          <span class="mini-label" data-i18n="eda.tabHoliday">Holidays</span>
+          <h3 data-i18n="eda.holidayTitle">A holiday is a disaster — unless your store is open.</h3>
+          <p data-i18n="eda.holidayDesc">
+            Across all stores, public-holiday averages fall to €169–291 because nearly 97% of
+            branches close. Filter to open stores and the story reverses: holiday sales average
+            €6,954, peaking at €9,888 during Easter and €9,744 at Christmas.
+          </p>
+          <ul class="insight-list">
+            <li data-i18n="eda.holidayB1">Closed stores drag the headline average to near zero.</li>
+            <li data-i18n="eda.holidayB2">Open stores capture a near-monopoly: stations, airports and tourist hubs.</li>
+            <li data-i18n="eda.holidayB3">Holiday flags must interact with the Open flag to be useful.</li>
+          </ul>
+          <div class="insight-callout">
+            <span class="callout-tag">97%</span>
+            <span data-i18n="eda.holidayCallout">of stores close on state holidays — the reason the metric definition matters so much.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stores & competition -->
+      <div class="eda-panel" id="panel-stores" role="tabpanel" hidden>
+        <div class="eda-media">
+          <figure class="paper">
+            <img src="assets/eda/cell157_0.png" alt="Average sales by store type">
+            <figcaption data-i18n="eda.storeCap1">Average daily sales by store type, open days only.</figcaption>
+          </figure>
+          <figure class="paper">
+            <img src="assets/eda/cell163_0.png" alt="Competition distance versus average store sales">
+            <figcaption data-i18n="eda.storeCap2">Competition distance vs. average store sales.</figcaption>
+          </figure>
+        </div>
+        <div class="eda-copy">
+          <span class="mini-label" data-i18n="eda.tabStores">Stores & competition</span>
+          <h3 data-i18n="eda.storeTitle">Location beats proximity to competitors.</h3>
+          <p data-i18n="eda.storeDesc">
+            Store type B — only 17 stores — averages over €10,000 per open day with roughly 3×
+            the daily customers of other types. Meanwhile competition distance shows almost no
+            linear relationship with sales: the busiest stores sit in dense areas where
+            competitors are close by.
+          </p>
+          <ul class="insight-list">
+            <li data-i18n="eda.storeB1">Type B stores: ~2,022 customers/day vs. 606–815 for others.</li>
+            <li data-i18n="eda.storeB2">Competition distance correlates just −0.04 with sales.</li>
+            <li data-i18n="eda.storeB3">After a competitor opened, 92 of 188 stores rose and 96 fell — no consistent effect.</li>
+          </ul>
+          <div class="insight-callout">
+            <span class="callout-tag">188</span>
+            <span data-i18n="eda.storeCallout">stores had a competitor open during the recorded period — a natural experiment with mixed results.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mi-card glass reveal">
+      <div class="mi-head">
+        <div>
+          <span class="mini-label" data-i18n="eda.miLabel">Feature relevance</span>
+          <h3 data-i18n="eda.miTitle">What the target actually listens to</h3>
+        </div>
+        <span class="mono mi-note" data-i18n="eda.miNote">Mutual information · 50k sample</span>
+      </div>
+      <div class="mi-bars" id="miBars">
+        <div class="mi-row"><span class="mi-name">Store</span><div class="mi-track"><span class="mi-fill" style="--w:96%"></span></div><span class="mi-val mono">0.0958</span></div>
+        <div class="mi-row"><span class="mi-name">Promo</span><div class="mi-track"><span class="mi-fill" style="--w:93%"></span></div><span class="mi-val mono">0.0928</span></div>
+        <div class="mi-row"><span class="mi-name">CompetitionDistance</span><div class="mi-track"><span class="mi-fill" style="--w:86%"></span></div><span class="mi-val mono">0.0862</span></div>
+        <div class="mi-row"><span class="mi-name">Week</span><div class="mi-track"><span class="mi-fill" style="--w:56%"></span></div><span class="mi-val mono">0.0559</span></div>
+        <div class="mi-row"><span class="mi-name">DayOfWeek</span><div class="mi-track"><span class="mi-fill" style="--w:43%"></span></div><span class="mi-val mono">0.0429</span></div>
+        <div class="mi-row"><span class="mi-name">IsWeekend</span><div class="mi-track"><span class="mi-fill" style="--w:28%"></span></div><span class="mi-val mono">0.0278</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-kicker"><span class="section-index">04</span><span class="eyebrow" data-i18n="features.eyebrow">Feature engineering</span></div>
+      <h2 data-i18n="features.title">Build the past into the present.</h2>
+      <p class="section-lead" data-i18n="features.lead">
+        Raw columns rarely explain demand. The pipeline turns dates, promotions and store
+        profiles into 29 features — including store-level history, lagged sales and rolling
+        windows computed with a strict no-leakage rule.
+      </p>
+    </div>
+
+    <div class="bento">
+      <article class="glass bento-card span-2 glow-card reveal">
+        <span class="bento-index mono">01</span>
+        <h3 data-i18n="features.f1t">Calendar signals</h3>
+        <p data-i18n="features.f1d">Year, month, week-of-year, day-of-month and weekend flags extracted from the date. Seasonality becomes something a tree can split on.</p>
+        <div class="tag-row">
+          <span class="tag">Year</span><span class="tag">Month</span><span class="tag">Week</span><span class="tag">Day</span><span class="tag">IsWeekend</span>
+        </div>
+      </article>
+      <article class="glass bento-card glow-card reveal">
+        <span class="bento-index mono">02</span>
+        <h3 data-i18n="features.f2t">Promo & holiday logic</h3>
+        <p data-i18n="features.f2d">Binary flags and interactions that separate a promo day, a public holiday and a school break.</p>
+        <div class="tag-row">
+          <span class="tag">IsStateHoliday</span><span class="tag">IsHoliday</span><span class="tag">PromoStateHoliday</span><span class="tag">PromoSchoolHoliday</span>
+        </div>
+      </article>
+      <article class="glass bento-card glow-card reveal">
+        <span class="bento-index mono">03</span>
+        <h3 data-i18n="features.f3t">Competition timeline</h3>
+        <p data-i18n="features.f3d">Months since the nearest competitor opened, with missing dates treated as “no competitor yet”.</p>
+        <div class="tag-row">
+          <span class="tag">CompetitionOpenMonths</span><span class="tag">Distance</span>
+        </div>
+      </article>
+      <article class="glass bento-card glow-card reveal">
+        <span class="bento-index mono">04</span>
+        <h3 data-i18n="features.f4t">Store DNA</h3>
+        <p data-i18n="features.f4d">Store type, assortment and Promo2 participation, one-hot encoded so linear models can use them fairly.</p>
+        <div class="tag-row">
+          <span class="tag">StoreType</span><span class="tag">Assortment</span><span class="tag">Promo2</span>
+        </div>
+      </article>
+      <article class="glass bento-card span-2 glow-card reveal">
+        <span class="bento-index mono">05</span>
+        <h3 data-i18n="features.f5t">Historical aggregates</h3>
+        <p data-i18n="features.f5d">Each store's average sales overall, its average with and without promo, the promo lift ratio and the store-level sales standard deviation — all learned from training rows only.</p>
+        <div class="tag-row">
+          <span class="tag">Store_Mean_Sales</span><span class="tag">Store_Promo_Mean</span><span class="tag">Promo_Lift</span><span class="tag">Store_Sales_Std</span>
+        </div>
+      </article>
+      <article class="glass bento-card span-2 glow-card reveal">
+        <span class="bento-index mono">06</span>
+        <h3 data-i18n="features.f6t">Lags & rolling windows</h3>
+        <p data-i18n="features.f6d">Sales from 1 and 7 days ago plus 7- and 28-day rolling means, shifted by one day so the model never sees the future. This single addition pushed R² from 89.84% to 92.97%.</p>
+        <div class="tag-row">
+          <span class="tag">lag_1</span><span class="tag">lag_7</span><span class="tag">roll_7</span><span class="tag">roll_28</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="code-card glass reveal">
+      <div class="code-head">
+        <span class="code-dots"><i></i><i></i><i></i></span>
+        <span class="mono">feature_pipeline.py</span>
+        <span class="code-badge" data-i18n="features.codeBadge">no leakage</span>
+      </div>
+      <pre class="code-body"><code><span class="c-com"># group by store, shift before rolling — the future stays unseen</span>
+g = df_lag.groupby(<span class="c-str">'Store'</span>)[<span class="c-str">'Sales'</span>]
+df_lag[<span class="c-str">'lag_1'</span>]   = g.shift(<span class="c-num">1</span>)
+df_lag[<span class="c-str">'lag_7'</span>]   = g.shift(<span class="c-num">7</span>)
+df_lag[<span class="c-str">'roll_7'</span>]  = g.shift(<span class="c-num">1</span>).groupby(df_lag[<span class="c-str">'Store'</span>]).transform(
+    <span class="c-key">lambda</span> s: s.rolling(<span class="c-num">7</span>,  min_periods=<span class="c-num">1</span>).mean())
+df_lag[<span class="c-str">'roll_28'</span>] = g.shift(<span class="c-num">1</span>).groupby(df_lag[<span class="c-str">'Store'</span>]).transform(
+    <span class="c-key">lambda</span> s: s.rolling(<span class="c-num">28</span>, min_periods=<span class="c-num">1</span>).mean())</code></pre>
+      <div class="code-foot">
+        <span data-i18n="features.codeFoot">Train → early-stop (May 2015) → holdout (June–July 2015)</span>
+        <span class="mono">844,338 rows · 29 features</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODELS ================= -->
+<section class="section" id="models">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-kicker"><span class="section-index">05</span><span class="eyebrow" data-i18n="models.eyebrow">Model arena</span></div>
+      <h2 data-i18n="models.title">From 26% to 92.97%.</h2>
+      <p class="section-lead" data-i18n="models.lead">
+        Linear and polynomial models stall around 26% R², proving the relationship is deeply
+        non-linear. Random forests improve the picture; gradient boosting breaks it open.
+        Lag features finish the job.
+      </p>
+    </div>
+
+    <div class="models-layout">
+      <aside class="champion glass glow-card reveal">
+        <span class="champion-badge" data-i18n="models.championBadge">Champion model</span>
+        <h3 class="champion-name">XGBoost<br>+ Lag Features</h3>
+        <div class="champion-score">
+          <span class="big-score"><span class="count" data-count="92.97" data-decimals="2">92.97</span><span class="unit">%</span></span>
+          <span class="score-label" data-i18n="models.championScore">holdout R²</span>
+        </div>
+        <div class="champion-metrics">
+          <div><span class="mono">589.47</span><small>MAE</small></div>
+          <div><span class="mono">825.06</span><small>RMSE</small></div>
+          <div><span class="mono">3.5×</span><small data-i18n="models.vsBaseline">R² vs. baseline</small></div>
+        </div>
+        <div class="config-chips">
+          <span>2,000 trees</span><span>lr 0.05</span><span>depth 10</span>
+          <span>subsample 0.8</span><span>colsample 0.8</span><span>early stop 50</span>
+          <span>lag_1 · lag_7</span><span>roll_7 · roll_28</span>
+        </div>
+        <p class="champion-note" data-i18n="models.championNote">Trained without scaling · validated on May 2015 · tested on the final two months.</p>
+      </aside>
+
+      <div class="arena glass reveal">
+        <div class="arena-head">
+          <div>
+            <h3 data-i18n="models.arenaTitle">Leaderboard</h3>
+            <p class="arena-sub" data-i18n="models.arenaSub">Holdout: June–July 2015 · 58,611 rows</p>
+          </div>
+          <div class="metric-switch" role="group" aria-label="Metric">
+            <button type="button" class="metric-btn active" data-metric="r2">R²</button>
+            <button type="button" class="metric-btn" data-metric="mae">MAE</button>
+            <button type="button" class="metric-btn" data-metric="rmse">RMSE</button>
+          </div>
+        </div>
+        <p class="metric-note" id="metricNote" data-i18n="models.noteHigh">Higher is better. Bars are scaled to the best score.</p>
+        <div class="model-bars" id="modelBars" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="arena-notes">
+      <article class="glass note-card reveal">
+        <span class="note-num">A</span>
+        <h4 data-i18n="models.n1t">Linear isn't “overfit” — it's out of its depth</h4>
+        <p data-i18n="models.n1d">Linear (26.27%) and Ridge (26.28%) land at the same score, so regularisation changes nothing. The ceiling is the linear assumption, not the model capacity.</p>
+      </article>
+      <article class="glass note-card reveal">
+        <span class="note-num">B</span>
+        <h4 data-i18n="models.n2t">Boosted trees capture store × calendar interactions</h4>
+        <p data-i18n="models.n2d">XGBoost alone reaches 89.92%. Adding store aggregates nudges it to 90.25% and the historical store × day × promo means to 90.36%.</p>
+      </article>
+      <article class="glass note-card reveal">
+        <span class="note-num">C</span>
+        <h4 data-i18n="models.n3t">Lags add memory, not leakage</h4>
+        <p data-i18n="models.n3d">lag_1, lag_7 and 7/28-day rolling means lift R² to 92.97% and cut MAE by 14% versus the previous best — the largest single jump in the project.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RESULTS ================= -->
+<section class="section" id="results">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-kicker"><span class="section-index">06</span><span class="eyebrow" data-i18n="results.eyebrow">Evaluation</span></div>
+      <h2 data-i18n="results.title">Errors you can see, not just a score.</h2>
+      <p class="section-lead" data-i18n="results.lead">
+        A single number can hide everything. The champion model is examined through predicted
+        vs. actual scatter, residual distributions, weekday error patterns and the stores that
+        are hardest to forecast.
+      </p>
+    </div>
+
+    <div class="results-grid">
+      <div class="score-card glass glow-card reveal">
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 200 200" role="img" aria-label="Holdout R squared 92.97 percent">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#38e8ff"/>
+                <stop offset="0.55" stop-color="#6b8cff"/>
+                <stop offset="1" stop-color="#ffb454"/>
+              </linearGradient>
+            </defs>
+            <circle class="gauge-track" cx="100" cy="100" r="84" pathLength="100"></circle>
+            <circle class="gauge-fill" id="gaugeFill" cx="100" cy="100" r="84" pathLength="100"></circle>
+          </svg>
+          <div class="gauge-center">
+            <span class="gauge-value"><span class="count" data-count="92.97" data-decimals="2">92.97</span>%</span>
+            <span class="gauge-label" data-i18n="results.gaugeLabel">Holdout R²</span>
+          </div>
+        </div>
+        <div class="score-stats">
+          <div class="score-stat">
+            <span class="mono">589.47</span>
+            <span data-i18n="results.mae">MAE</span>
+          </div>
+          <div class="score-stat">
+            <span class="mono">825.06</span>
+            <span data-i18n="results.rmse">RMSE</span>
+          </div>
+          <div class="score-stat">
+            <span class="mono">49.5%</span>
+            <span data-i18n="results.within">within ±€500</span>
+          </div>
+        </div>
+        <p class="score-note" data-i18n="results.scoreNote">Time-based holdout, June–July 2015. No random shuffling, no future leakage.</p>
+      </div>
+
+      <figure class="paper result-figure reveal">
+        <img src="assets/eda/cell242_0.png" alt="Actual vs predicted sales scatter and residual distribution">
+        <figcaption>
+          <span data-i18n="results.figCap">Actual vs. predicted sales and the residual distribution for XGBoost v2 (R² 90.36%).</span>
+          <span class="fig-sub" data-i18n="results.figSub">The lag-enhanced champion raises R² to 92.97%.</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="residual-grid">
+      <article class="glass residual-card reveal">
+        <div class="residual-head">
+          <h4 data-i18n="results.dowTitle">Mean absolute error by weekday</h4>
+          <span class="mono" data-i18n="results.dowNote">holdout</span>
+        </div>
+        <div class="dow-chart" aria-label="Mean absolute error by day of week">
+          <div class="dow-col"><span class="dow-val mono">729</span><span class="dow-bar" style="--h:138px"></span><span class="dow-label">Mon</span></div>
+          <div class="dow-col"><span class="dow-val mono">678</span><span class="dow-bar" style="--h:126px"></span><span class="dow-label">Tue</span></div>
+          <div class="dow-col"><span class="dow-val mono">646</span><span class="dow-bar" style="--h:120px"></span><span class="dow-label">Wed</span></div>
+          <div class="dow-col"><span class="dow-val mono">706</span><span class="dow-bar" style="--h:133px"></span><span class="dow-label">Thu</span></div>
+          <div class="dow-col"><span class="dow-val mono">620</span><span class="dow-bar" style="--h:116px"></span><span class="dow-label">Fri</span></div>
+          <div class="dow-col"><span class="dow-val mono">761</span><span class="dow-bar" style="--h:144px"></span><span class="dow-label">Sat</span></div>
+          <div class="dow-col worst"><span class="dow-val mono">874</span><span class="dow-bar" style="--h:166px"></span><span class="dow-label">Sun</span></div>
+        </div>
+        <p data-i18n="results.dowText">Sunday is the hardest day to forecast — the few open stores carry unusually high, volatile demand. Friday is the easiest.</p>
+      </article>
+
+      <article class="glass residual-card reveal">
+        <div class="residual-head">
+          <h4 data-i18n="results.worstTitle">Hardest stores to forecast</h4>
+          <span class="mono" data-i18n="results.worstNote">mean abs. error</span>
+        </div>
+        <div class="worst-chart" aria-label="Worst stores by mean absolute error">
+          <div class="worst-row"><span class="worst-name mono">#909</span><span class="worst-track"><span class="worst-fill" style="--w:100%"></span></span><span class="worst-val mono">4,736</span></div>
+          <div class="worst-row"><span class="worst-name mono">#842</span><span class="worst-track"><span class="worst-fill" style="--w:64%"></span></span><span class="worst-val mono">3,028</span></div>
+          <div class="worst-row"><span class="worst-name mono">#876</span><span class="worst-track"><span class="worst-fill" style="--w:54%"></span></span><span class="worst-val mono">2,574</span></div>
+          <div class="worst-row"><span class="worst-name mono">#841</span><span class="worst-track"><span class="worst-fill" style="--w:50%"></span></span><span class="worst-val mono">2,378</span></div>
+          <div class="worst-row"><span class="worst-name mono">#1073</span><span class="worst-track"><span class="worst-fill" style="--w:46%"></span></span><span class="worst-val mono">2,193</span></div>
+          <div class="worst-row"><span class="worst-name mono">#183</span><span class="worst-track"><span class="worst-fill" style="--w:45%"></span></span><span class="worst-val mono">2,134</span></div>
+        </div>
+        <p data-i18n="results.worstText">Outliers are concentrated in a handful of high-volume, high-variance stores — the natural next targets for store-specific models.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FORECAST ================= -->
+<section class="section" id="forecast">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-kicker"><span class="section-index">07</span><span class="eyebrow" data-i18n="forecast.eyebrow">Submission artifact</span></div>
+      <h2 data-i18n="forecast.title">41,088 predictions. Six weeks. Every store.</h2>
+      <p class="section-lead" data-i18n="forecast.lead">
+        The final blended model generated a complete forecast for the Kaggle test window
+        (1 Aug – 17 Sep 2015). Explore the real output: the daily average across all 856
+        forecasted stores, or the full distribution of predicted sales.
+      </p>
+    </div>
+
+    <div class="forecast-card glass reveal">
+      <div class="forecast-head">
+        <div>
+          <h3 data-i18n="forecast.chartTitle">Predicted sales</h3>
+          <p class="mono">01 Aug — 17 Sep 2015 · 48 days</p>
+        </div>
+        <div class="view-switch" role="group" aria-label="Forecast view">
+          <button type="button" class="view-btn active" data-view="daily" data-i18n="forecast.tabDaily">Daily average</button>
+          <button type="button" class="view-btn" data-view="dist" data-i18n="forecast.tabDist">Distribution</button>
+        </div>
+      </div>
+      <div class="forecast-chart" id="forecastChart"></div>
+      <div class="forecast-stats">
+        <div><span class="mono">41,088</span><small data-i18n="forecast.s1">predictions</small></div>
+        <div><span class="mono">€5,728</span><small data-i18n="forecast.s2">mean</small></div>
+        <div><span class="mono">€5,788</span><small data-i18n="forecast.s3">median</small></div>
+        <div><span class="mono">€30,867</span><small data-i18n="forecast.s4">max</small></div>
+        <div><span class="mono">5,984</span><small data-i18n="forecast.s5">closed days (0)</small></div>
+      </div>
+    </div>
+    <p class="forecast-note reveal" data-i18n="forecast.note">
+      Source: predictions_v4.csv — the final XGBoost + LightGBM + CatBoost blend trained on the full history.
+      Zero predictions correspond to days flagged as closed in the test set.
+    </p>
+  </div>
+</section>
+
+<!-- ================= TRACKER ================= -->
+<section class="section" id="tracker">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-kicker"><span class="section-index">08</span><span class="eyebrow" data-i18n="tracker.eyebrow">Experiment tracking</span></div>
+      <h2 data-i18n="tracker.title">Every run, accounted for.</h2>
+      <p class="section-lead" data-i18n="tracker.lead">
+        MLflow records each experiment with its parameters, holdout metrics and serialised
+        model artifact — so any result on this page can be reproduced or rolled back.
+      </p>
+    </div>
+
+    <div class="tracker-grid">
+      <div class="runs reveal">
+        <article class="glass run-card glow-card">
+          <div class="run-head">
+            <span class="run-status"><i></i>FINISHED</span>
+            <span class="mono run-id">run · 4f6007d8</span>
+          </div>
+          <h4>xgb_final</h4>
+          <div class="run-metrics">
+            <div><span class="mono">689.16</span><small>MAE</small></div>
+            <div><span class="mono">991.62</span><small>RMSE</small></div>
+            <div><span class="mono">89.84%</span><small>R²</small></div>
+            <div><span class="mono">97.70%</span><small data-i18n="tracker.trainR2">train R²</small></div>
+          </div>
+          <div class="run-params">
+            <span>lr 0.05</span><span>depth 10</span><span>2,000 trees</span>
+            <span class="artifact" data-i18n="tracker.artifact">model artifact</span>
+          </div>
+        </article>
+        <article class="glass run-card champion-run glow-card">
+          <div class="run-head">
+            <span class="run-status"><i></i>FINISHED</span>
+            <span class="mono run-id">run · 2d796415</span>
+          </div>
+          <h4>xgb_plus_lags <span class="run-star">★</span></h4>
+          <div class="run-metrics">
+            <div><span class="mono">589.47</span><small>MAE</small></div>
+            <div><span class="mono">825.06</span><small>RMSE</small></div>
+            <div><span class="mono">92.97%</span><small>R²</small></div>
+            <div><span class="mono">97.15%</span><small data-i18n="tracker.trainR2">train R²</small></div>
+          </div>
+          <div class="run-params">
+            <span>lag1</span><span>lag7</span><span>roll7</span><span>roll28</span>
+            <span class="artifact" data-i18n="tracker.artifact">model artifact</span>
+          </div>
+        </article>
+        <div class="experiment-chip glass">
+          <span class="mono">mlflow.set_experiment(</span>
+          <span class="exp-name">'rossmann-sales-forecasting'</span>
+          <span class="mono">)</span>
+        </div>
+      </div>
+
+      <div class="timeline glass reveal">
+        <h4 data-i18n="tracker.timelineTitle">How the score climbed</h4>
+        <div class="timeline-list">
+          <div class="tl-item"><span class="tl-dot"></span><span class="tl-model">Linear Regression</span><span class="tl-score mono">26.27%</span></div>
+          <div class="tl-item"><span class="tl-dot"></span><span class="tl-model">Random Forest</span><span class="tl-score mono">83.64%</span></div>
+          <div class="tl-item"><span class="tl-dot"></span><span class="tl-model">LightGBM</span><span class="tl-score mono">87.47%</span></div>
+          <div class="tl-item"><span class="tl-dot"></span><span class="tl-model">XGBoost</span><span class="tl-score mono">89.92%</span></div>
+          <div class="tl-item"><span class="tl-dot"></span><span class="tl-model">+ Store aggregates</span><span class="tl-score mono">90.25%</span></div>
+          <div class="tl-item"><span class="tl-dot"></span><span class="tl-model">+ Historical features</span><span class="tl-score mono">90.36%</span></div>
+          <div class="tl-item champion-tl"><span class="tl-dot"></span><span class="tl-model">+ Lag & rolling windows</span><span class="tl-score mono">92.97%</span></div>
+        </div>
+        <p class="timeline-note" data-i18n="tracker.timelineNote">R² on a strictly time-based holdout. Each step was measured, not assumed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STACK ================= -->
+<section class="section" id="stack">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-kicker"><span class="section-index">09</span><span class="eyebrow" data-i18n="stack.eyebrow">Stack & delivery</span></div>
+      <h2 data-i18n="stack.title">Built to be rerun, not just presented.</h2>
+      <p class="section-lead" data-i18n="stack.lead">
+        A standard Python data stack, a reproducible notebook, and an MLflow experiment
+        that keeps every score honest.
+      </p>
+    </div>
+
+    <div class="stack-grid">
+      <article class="glass stack-card reveal">
+        <h4 data-i18n="stack.coreTitle">Core</h4>
+        <div class="tag-row">
+          <span class="tag">Python</span><span class="tag">pandas</span><span class="tag">NumPy</span>
+          <span class="tag">scikit-learn</span><span class="tag">SciPy</span>
+        </div>
+        <h4 data-i18n="stack.modelsTitle">Models</h4>
+        <div class="tag-row">
+          <span class="tag">XGBoost</span><span class="tag">LightGBM</span><span class="tag">CatBoost</span>
+          <span class="tag">Random Forest</span><span class="tag">Extra Trees</span><span class="tag">Ridge</span>
+        </div>
+        <h4 data-i18n="stack.opsTitle">Tracking & visuals</h4>
+        <div class="tag-row">
+          <span class="tag">MLflow</span><span class="tag">matplotlib</span><span class="tag">seaborn</span>
+          <span class="tag">joblib</span><span class="tag">Kaggle</span>
+        </div>
+      </article>
+
+      <article class="glass stack-card reveal">
+        <h4 data-i18n="stack.deliverTitle">Deliverables</h4>
+        <ul class="deliver-list">
+          <li><i>01</i><span data-i18n="stack.dl1">Cleaned dataset & validation notes</span></li>
+          <li><i>02</i><span data-i18n="stack.dl2">Feature-engineering pipeline</span></li>
+          <li><i>03</i><span data-i18n="stack.dl3">Regression models & blends</span></li>
+          <li><i>04</i><span data-i18n="stack.dl4">Model comparison & evaluation report</span></li>
+          <li><i>05</i><span data-i18n="stack.dl5">Prediction & residual visualisations</span></li>
+          <li><i>06</i><span data-i18n="stack.dl6">MLflow experiment tracking</span></li>
+          <li><i>07</i><span data-i18n="stack.dl7">README & reproduction steps</span></li>
+        </ul>
+      </article>
+
+      <article class="glass stack-card roadmap reveal">
+        <span class="roadmap-badge" data-i18n="stack.roadmapBadge">Roadmap</span>
+        <h4 data-i18n="stack.roadmapTitle">Azure ML batch endpoint</h4>
+        <p data-i18n="stack.roadmapText">
+          The optional extension: package the champion pipeline as an Azure ML model,
+          register it, and expose a batch endpoint that scores new store-day rows on a schedule.
+        </p>
+        <span class="roadmap-status"><i></i><span data-i18n="stack.roadmapStatus">planned</span></span>
+      </article>
+    </div>
+
+    <div class="cta-panel glass reveal">
+      <div class="cta-glow" aria-hidden="true"></div>
+      <div class="cta-copy">
+        <span class="eyebrow" data-i18n="cta.eyebrow">The full story</span>
+        <h3 data-i18n="cta.title">Notebook, code and predictions — all in one place.</h3>
+        <p data-i18n="cta.text">Walk through the analysis, rerun the pipeline, or browse the final submission files.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://github.com/" target="_blank" rel="noopener">
+          <span data-i18n="cta.github">GitHub repository</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="https://www.kaggle.com/competitions/rossmann-store-sales" target="_blank" rel="noopener">
+          <span data-i18n="cta.kaggle">Kaggle competition</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="#top" aria-label="StoreCast home">
+        <span class="brand-mark">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 42 L22 26 L34 36 L56 14" fill="none" stroke="url(#footGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="56" cy="14" r="5.5" fill="#ffb454"/><defs><linearGradient id="footGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38e8ff"/><stop offset="1" stop-color="#7c9cff"/></linearGradient></defs></svg>
+        </span>
+        <span class="brand-text"><span class="brand-name">StoreCast</span><span class="brand-sub" data-i18n="footer.case">Rossmann case study</span></span>
+      </a>
+      <p data-i18n="footer.note">Retail demand forecasting · DEPI machine learning capstone. Data: Kaggle Rossmann Store Sales (2015).</p>
+    </div>
+    <div class="footer-links">
+      <a href="#brief" data-i18n="nav.brief">Brief</a>
+      <a href="#eda" data-i18n="nav.eda">EDA</a>
+      <a href="#models" data-i18n="nav.models">Models</a>
+      <a href="#results" data-i18n="nav.results">Results</a>
+      <a href="#forecast" data-i18n="nav.forecast">Forecast</a>
+      <a href="#tracker" data-i18n="nav.tracker">MLflow</a>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span data-i18n="footer.built">Built with Python, scikit-learn, XGBoost, LightGBM, CatBoost & MLflow.</span>
+    <span class="mono">© 2026 StoreCast</span>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</button>
+
+<script src="script.js"></script>
+</body>
+</html>
