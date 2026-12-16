@@ -3,7 +3,7 @@
 Daily sales forecasts for 1,115 Rossmann stores, from cleaning and EDA through feature engineering, model comparison, ensembling and a deployed Streamlit app. Graduation project of the DEPI (Rowad) machine learning track, November to December 2026.
 
 - Live app: https://depi-rossmann-sales-forecast.streamlit.app/
-- Notebook: [depi-project (2).ipynb](depi-project%20(2).ipynb)
+- Notebook: [open in Colab](https://colab.research.google.com/drive/1Ql2pOue-N19FbYNsv0Pc82KJbwRYwU-t?usp=sharing) or [depi-project.ipynb](depi-project.ipynb) in this repo
 - Data: [Rossmann Store Sales, Kaggle](https://www.kaggle.com/c/rossmann-store-sales/data)
 
 ## The problem
@@ -162,7 +162,7 @@ The sidebar shows the selected store's type, assortment, competition distance an
 ├── features.py                 build_features(): the training-time feature pipeline
 ├── export_model_cell.py        Notebook cell that exports the booster and meta.json
 ├── requirements.txt            App dependencies
-├── depi-project (2).ipynb      Full analysis, modelling and submission notebook, outputs saved
+├── depi-project.ipynb          Full analysis, modelling and submission notebook, outputs saved
 ├── rossmann-app/
 │   ├── app.py                  The same app files, mirrored here
 │   ├── features.py
@@ -187,7 +187,7 @@ The sidebar shows the selected store's type, assortment, competition distance an
 The trained booster is not committed: it is tens of megabytes, and it is reproducible from the notebook. Export it once.
 
 1. Download `train.csv` and `store.csv` from [Kaggle](https://www.kaggle.com/c/rossmann-store-sales/data).
-2. Open `depi-project (2).ipynb` and run it through the cell that trains `xgb_final`, then run `export_model_cell.py` as the next cell. It writes `xgb_model.ubj`, `xgb_model.ubj.gz` and `meta.json`.
+2. Open the notebook, [in Colab](https://colab.research.google.com/drive/1Ql2pOue-N19FbYNsv0Pc82KJbwRYwU-t?usp=sharing) or `depi-project.ipynb` here, and run it through the cell that trains `xgb_final`, then run `export_model_cell.py` as the next cell. It writes `xgb_model.ubj`, `xgb_model.ubj.gz` and `meta.json`.
 3. Place the data and model where the app expects them, from the repo root:
 
 ```bash
